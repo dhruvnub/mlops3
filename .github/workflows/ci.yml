@@ -1,28 +1,32 @@
-name: ML CI Pipeline
+pipeline {
+    agent any
 
-on:
-  push:
-    branches:
-      - main
-  pull_request:
+    stages {
+        stage('Checkout') {
+            steps {
+                git 'https://github.com/dhruvnub/mlops3.git'
+            }
+        }
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
+        stage('Install Dependencies') {
+            steps {
+                bat 'pip install -r requirements.txt'
+            }
+        }
 
-    steps:
-      - name: Checkout Code
-        uses: actions/checkout@v3
+        stage('Train Model') {
+            steps {
+                bat 'python train.py'
+            }
+        }
+    }
 
-      - name: Setup Python
-        uses: actions/setup-python@v4
-        with:
-          python-version: '3.10'
-
-      - name: Install Dependencies
-        run: |
-          pip install -r requirements.txt
-
-      - name: Run Training Script
-        run: |
-          python train.py
+    post {
+        success {
+            echo 'Pipeline executed successfully!'
+        }
+        failure {
+            echo 'Pipeline failed!'
+        }
+    }
+}
