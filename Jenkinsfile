@@ -1,36 +1,39 @@
 pipeline {
     agent any
 
-    tools {
-        python 'Python3'
-    }
-
     stages {
-        stage('Checkout') {
+
+        stage('Check Python') {
             steps {
-                git 'https://github.com/YOUR_USERNAME/ml-ci-project.git'
+                bat 'python --version'
             }
         }
 
-        stage('Install Dependencies') {
+        stage('Install Requirements') {
             steps {
                 bat 'pip install -r requirements.txt'
             }
         }
 
-        stage('Train Model') {
+        stage('Run Training') {
             steps {
                 bat 'python train.py'
+            }
+        }
+
+        stage('Archive Model') {
+            steps {
+                archiveArtifacts artifacts: 'model.pkl', fingerprint: true
             }
         }
     }
 
     post {
         success {
-            echo 'Pipeline executed successfully!'
+            echo 'Build completed successfully.'
         }
         failure {
-            echo 'Pipeline failed!'
+            echo 'Build failed.'
         }
     }
 }
